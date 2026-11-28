@@ -10,7 +10,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.services.ais_track import AisTrackService
 from app.store import store
+
+_ais_track = AisTrackService()
+"""航迹服务：全程跟踪按航迹坐标转换清单核对迁移结果。"""
 
 
 def _rows_by_field(module: str, field: str, value: Any) -> list[dict[str, Any]]:
@@ -110,6 +114,8 @@ def voyage_full_track(voyage_id: int) -> dict[str, Any]:
             "step_count": len(chain),
         },
         "chain": chain,
+        # 按航迹坐标转换清单核对：旧经纬度字段、迁移版本、最后可用位置
+        "坐标迁移核对": _ais_track.voyage_position_check(voyage_id),
     }
 
 

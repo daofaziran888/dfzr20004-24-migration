@@ -28,8 +28,12 @@ class Store:
         return None
 
     def overview(self) -> dict[str, object]:
+        from app.services import service_for  # 延迟导入，避免与 services 循环依赖
+
         modules: list[dict[str, object]] = []
         for name in self.module_names():
+            if service_for(name) is None:
+                continue  # 内部表（如航迹坐标转换清单）不计入业务模块看板
             rows = self.rows(name)
             modules.append({
                 "name": name,

@@ -77,3 +77,18 @@ npm run dev
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
 
+## 航迹坐标迁移（度分 → 十进制度）
+
+旧终端按度分登记经纬度（如 `30°30′N`），新定位终端上报十进制度（如 `30.5`），
+迁移期间两套格式并存。专用接口（与通用资源路由分路径）：
+
+- `POST /api/ais-track/migrate` 存量坐标回填，幂等，可重复执行；
+- `GET /api/ais-track/manifest` 航迹坐标转换清单，每条已换算坐标可追到旧格式和原始值；
+- `POST /api/ais-track/terminal` 新终端写入，同一轨迹点（航次+定位时间+坐标）自动去重，
+  未识别坐标按原值留存并在响应中说明处置；
+- `GET /api/ais-track/voyage/{id}/position-check` 按转换清单核定航次最后可用位置
+  （按定位时间，不按到达顺序）；
+- 航次全程跟踪 `GET /api/pipeline/voyage/{id}/full-track` 附带`坐标迁移核对`小节。
+
+无法识别的坐标（如缺经度、分值超界）不会补成看似有效的位置，需人工核对原始报文后重新登记。
+
